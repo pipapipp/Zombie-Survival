@@ -5,7 +5,6 @@ import sys
 pygame.init()
 pygame.mixer.init()
 
-# ================== SETTING ==================
 WIDTH, HEIGHT = 600, 600
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
 pygame.display.set_caption("Zombie Survival Mini")
@@ -13,12 +12,11 @@ pygame.display.set_caption("Zombie Survival Mini")
 clock = pygame.time.Clock()
 font = pygame.font.SysFont(None, 30)
 
-# ================== SIZE ==================
 PLAYER_SIZE = 60
 ZOMBIE_SIZE = 60
 BULLET_SIZE = 20
 
-# ================== LOAD IMAGE ==================
+#assets
 player_img = pygame.image.load("assets/images/player.png")
 zombie_img = pygame.image.load("assets/images/zombie.png")
 zombie2_img = pygame.image.load("assets/images/zombie2.png")
@@ -31,7 +29,6 @@ zombie2_img = pygame.transform.smoothscale(zombie2_img, (ZOMBIE_SIZE, ZOMBIE_SIZ
 bullet_img = pygame.transform.smoothscale(bullet_img, (BULLET_SIZE, BULLET_SIZE))
 bg_img = pygame.transform.scale(bg_img, (WIDTH, HEIGHT))
 
-# ================== SOUND ==================
 shoot_sound = pygame.mixer.Sound("assets/sounds/shoot.mp3")
 zombie1_sound = pygame.mixer.Sound("assets/sounds/zombie1.mp3")
 zombie2_sound = pygame.mixer.Sound("assets/sounds/zombie2.mp3")
@@ -42,7 +39,7 @@ zombie1_sound.set_volume(0.3)
 zombie2_sound.set_volume(0.3)
 explosion_sound.set_volume(0.5)
 
-# ================== CLASS ==================
+
 class Character:
     def __init__(self, x, y, speed, size, image, health):
         self.x = x
@@ -103,7 +100,7 @@ class Bullet(Character):
         self.y -= self.speed
 
 
-# ================== RESET ==================
+#reset
 def reset_game():
     global player, zombies, bullets, score, game_over
     global last_shot_time, last_hit_time
@@ -119,10 +116,9 @@ def reset_game():
     last_shot_time = pygame.time.get_ticks()
     last_hit_time = pygame.time.get_ticks()
 
-
 reset_game()
 
-# ================== LOOP ==================
+
 running = True
 
 while running:
@@ -141,7 +137,6 @@ while running:
         keys = pygame.key.get_pressed()
         player.move(keys)
 
-        # ================== LEVEL ==================
         if score < 20:
             level = 1
             bullet_count = 1
@@ -163,7 +158,7 @@ while running:
 
         zombie_speed = 1.2
 
-        # ================== AUTO SHOOT ==================
+        #shot
         if current_time - last_shot_time >= shoot_delay:
             shoot_sound.play()
             for i in range(bullet_count):
@@ -171,7 +166,7 @@ while running:
                 bullets.append(Bullet(player.x + player.size//2 + offset, player.y))
             last_shot_time = current_time
 
-        # ================== SPAWN ==================
+        #spawn zombie
         strong_count = sum(1 for z in zombies if z.health > 1)
 
         while len(zombies) < max_zombie:
@@ -186,7 +181,6 @@ while running:
                 zombies.append(Zombie(x, y, zombie_speed, ZOMBIE_SIZE, zombie_img, 1))
                 zombie1_sound.play()
 
-        # ================== MOVE ==================
         for z in zombies:
             z.move(player)
         for z in zombies:
@@ -197,7 +191,7 @@ while running:
 
         bullets = [b for b in bullets if b.y > 0]
 
-        # ================== COLLISION ==================
+        #tabrakan peluru dengan zombie
         for b in bullets[:]:
             for z in zombies[:]:
                 if b.get_rect().colliderect(z.get_rect()):
@@ -211,7 +205,7 @@ while running:
                         score += 2
                     break
 
-        # ================== DAMAGE ==================
+        #damage ke player
         hit = any(player.get_rect().colliderect(z.get_rect()) for z in zombies)
         if hit:
             if current_time - last_hit_time >= 1000:
@@ -220,14 +214,12 @@ while running:
         else:
             last_hit_time = current_time
 
-        # ================== DRAW ==================
         player.draw(screen)
         for z in zombies:
             z.draw(screen)
         for b in bullets:
             b.draw(screen)
 
-        # UI BOX
         screen.blit(font.render(f"HP: {player.health}", True, (255,255,255)), (10,10))
         screen.blit(font.render(f"Score: {score}", True, (255,255,255)), (10,40))
         screen.blit(font.render(f"Level: {level}", True, (255,255,255)), (10,70))
